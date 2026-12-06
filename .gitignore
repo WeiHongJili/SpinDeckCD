@@ -1,0 +1,20 @@
+## .NET / Visual Studio / Build Outputs
+bin/
+obj/
+dist/
+publish/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+*.exe
+*.dll
+
+## OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp

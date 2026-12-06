@@ -1,8 +1,8 @@
-<Window x:Class="SpinDeckCD.LibraryWindow"
+<Window x:Class="TrayDeck.LibraryWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="SpinDeck CD — 專輯庫"
-        Icon="pack://application:,,,/SpinDeckCD;component/Assets/SpinDeckCD.ico"
+        Title="TrayDeck — 專輯庫"
+        Icon="pack://application:,,,/TrayDeck;component/Assets/TrayDeck.ico"
         Width="860"
         Height="560"
         MinWidth="680"
@@ -37,7 +37,7 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="SPINDECK"
+                        <TextBlock Text="TRAYDECK"
                                    FontSize="15"
                                    FontWeight="Bold"
                                    Foreground="#E6A13C"

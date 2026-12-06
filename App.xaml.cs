@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Windows;
 
-namespace SpinDeckCD;
+namespace TrayDeck;
 
 public partial class App : System.Windows.Application
 {
@@ -11,12 +11,12 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        _singleInstanceMutex = new Mutex(true, "Global\\SpinDeckCD_SingleInstance_Mutex_v1", out bool createdNew);
+        _singleInstanceMutex = new Mutex(true, "Global\\TrayDeck_SingleInstance_Mutex_v1", out bool createdNew);
         if (!createdNew)
         {
             System.Windows.MessageBox.Show(
-                "SpinDeck CD 已經在執行中了（請查看右下角系統匣圖示，或按 Ctrl+Alt+D 喚出視窗）。",
-                "SpinDeck CD",
+                "TrayDeck 已經在執行中了（請查看右下角系統匣圖示，或按 Ctrl+Alt+D 喚出視窗）。",
+                "TrayDeck",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             Shutdown();
@@ -26,8 +26,8 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException += (_, args) =>
         {
             System.Windows.MessageBox.Show(
-                $"SpinDeck CD 發生未預期錯誤：\n{args.Exception.Message}",
-                "SpinDeck CD 錯誤",
+                $"TrayDeck 發生未預期錯誤：\n{args.Exception.Message}",
+                "TrayDeck 錯誤",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             args.Handled = true;
@@ -42,8 +42,8 @@ public partial class App : System.Windows.Application
         catch (Exception ex)
         {
             System.Windows.MessageBox.Show(
-                $"SpinDeck CD 啟動失敗：\n{ex.Message}",
-                "SpinDeck CD 錯誤",
+                $"TrayDeck 啟動失敗：\n{ex.Message}",
+                "TrayDeck 錯誤",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Shutdown();

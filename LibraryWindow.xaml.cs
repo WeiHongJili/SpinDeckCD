@@ -5,15 +5,15 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using SpinDeckCD.Models;
-using SpinDeckCD.Services;
+using TrayDeck.Models;
+using TrayDeck.Services;
 
 using WpfBrush = System.Windows.Media.Brush;
 using WpfBrushes = System.Windows.Media.Brushes;
 using WpfColor = System.Windows.Media.Color;
 using WpfMessageBox = System.Windows.MessageBox;
 
-namespace SpinDeckCD;
+namespace TrayDeck;
 
 public partial class LibraryWindow : Window
 {

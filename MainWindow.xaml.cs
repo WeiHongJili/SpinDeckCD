@@ -7,9 +7,9 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using SpinDeckCD.Audio;
-using SpinDeckCD.Models;
-using SpinDeckCD.Services;
+using TrayDeck.Audio;
+using TrayDeck.Models;
+using TrayDeck.Services;
 
 using WpfBrush = System.Windows.Media.Brush;
 using WpfBrushes = System.Windows.Media.Brushes;
@@ -20,7 +20,7 @@ using WpfMouseEventArgs = System.Windows.Input.MouseEventArgs;
 using WpfPoint = System.Windows.Point;
 using WpfRectangle = System.Windows.Shapes.Rectangle;
 
-namespace SpinDeckCD;
+namespace TrayDeck;
 
 public partial class MainWindow : Window
 {
@@ -950,7 +950,7 @@ public partial class MainWindow : Window
         {
             _settings.ShownTrayBalloon = true;
             SettingsService.Save(_settings);
-            _tray.ShowBalloon("SpinDeck CD 已縮小至系統匣", "按 Ctrl+Alt+D 可隨時叫出視窗，或用 Ctrl+Alt+Space 播放/暫停。");
+            _tray.ShowBalloon("TrayDeck 已縮小至系統匣", "按 Ctrl+Alt+D 可隨時叫出視窗，或用 Ctrl+Alt+Space 播放/暫停。");
         }
     }
 
@@ -974,7 +974,7 @@ public partial class MainWindow : Window
         WpfMessageBox.Show(
             this,
             GlobalHotkeyManager.GetCheatsheetText(),
-            "SpinDeck CD — 快捷鍵說明",
+            "TrayDeck — 快捷鍵說明",
             MessageBoxButton.OK,
             MessageBoxImage.Information);
     }
@@ -1057,7 +1057,7 @@ public partial class MainWindow : Window
         trayItem.Click += (_, _) => HideToTray();
         menu.Items.Add(trayItem);
 
-        var exitItem = new MenuItem { Header = "結束 SpinDeck CD" };
+        var exitItem = new MenuItem { Header = "結束 TrayDeck" };
         exitItem.Click += (_, _) => ExitApplication();
         menu.Items.Add(exitItem);
 

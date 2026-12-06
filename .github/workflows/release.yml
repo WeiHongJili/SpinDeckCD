@@ -1,4 +1,4 @@
-name: Build and Release SpinDeck CD
+name: Build and Release TrayDeck
 
 on:
   push:
@@ -23,11 +23,11 @@ jobs:
           dotnet-version: '9.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore SpinDeckCD.csproj -r win-x64
+        run: dotnet restore TrayDeck.csproj -r win-x64
 
       - name: Publish lightweight single-file build (requires .NET 9 Desktop Runtime)
         run: >
-          dotnet publish SpinDeckCD.csproj
+          dotnet publish TrayDeck.csproj
           -c Release
           -r win-x64
           --no-self-contained
@@ -37,7 +37,7 @@ jobs:
 
       - name: Publish self-contained single-file build (no .NET install required)
         run: >
-          dotnet publish SpinDeckCD.csproj
+          dotnet publish TrayDeck.csproj
           -c Release
           -r win-x64
           --self-contained true
@@ -52,13 +52,13 @@ jobs:
         run: |
           $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { 'dev' }
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          Compress-Archive -Path release_lite\SpinDeckCD.exe, README.md, LICENSE -DestinationPath "artifacts\SpinDeckCD-$tag-win-x64-lite.zip" -Force
-          Compress-Archive -Path release_standalone\SpinDeckCD.exe, README.md, LICENSE -DestinationPath "artifacts\SpinDeckCD-$tag-win-x64-standalone.zip" -Force
+          Compress-Archive -Path release_lite\TrayDeck.exe, README.md, LICENSE -DestinationPath "artifacts\TrayDeck-$tag-win-x64-lite.zip" -Force
+          Compress-Archive -Path release_standalone\TrayDeck.exe, README.md, LICENSE -DestinationPath "artifacts\TrayDeck-$tag-win-x64-standalone.zip" -Force
 
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: SpinDeckCD-windows-builds
+          name: TrayDeck-windows-builds
           path: artifacts/*.zip
 
       - name: Create GitHub Release (on tag push)

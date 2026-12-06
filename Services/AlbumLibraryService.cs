@@ -1,9 +1,9 @@
 using System.IO;
 using System.Text.Json;
-using SpinDeckCD.Audio;
-using SpinDeckCD.Models;
+using TrayDeck.Audio;
+using TrayDeck.Models;
 
-namespace SpinDeckCD.Services;
+namespace TrayDeck.Services;
 
 /// <summary>
 /// Persists the user's CD Album Library (inserted disc history + locally saved lossless WAV albums).
@@ -29,7 +29,7 @@ public sealed class AlbumLibraryService
     {
         string appDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SpinDeckCD");
+            "TrayDeck");
         Directory.CreateDirectory(appDir);
         _catalogPath = Path.Combine(appDir, "library.json");
 
@@ -37,7 +37,7 @@ public sealed class AlbumLibraryService
         if (string.IsNullOrWhiteSpace(myMusic))
             myMusic = appDir;
 
-        _musicRoot = Path.Combine(myMusic, "SpinDeckCD");
+        _musicRoot = Path.Combine(myMusic, "TrayDeck");
         Load();
     }
 
@@ -267,7 +267,7 @@ public sealed class AlbumLibraryService
                 ? entry.LocalFolderPath
                 : Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "SpinDeckCD",
+                    "TrayDeck",
                     "cache",
                     CdRipper.SanitizeFileName(discId));
 

@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace SpinDeckCD.Audio;
+namespace TrayDeck.Audio;
 
 internal static class CdDriveNative
 {

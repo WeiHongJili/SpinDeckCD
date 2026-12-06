@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace SpinDeckCD.Audio;
+namespace TrayDeck.Audio;
 
 /// <summary>
 /// Computes MusicBrainz DiscID and fuzzy TOC strings according to the official MusicBrainz specification.

@@ -8,20 +8,20 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
-    <AssemblyName>SpinDeckCD</AssemblyName>
-    <RootNamespace>SpinDeckCD</RootNamespace>
+    <AssemblyName>TrayDeck</AssemblyName>
+    <RootNamespace>TrayDeck</RootNamespace>
     <Version>1.0.0</Version>
     <Authors>WeiHongJili</Authors>
     <Copyright>Copyright © 2026 WeiHongJili</Copyright>
-    <Product>SpinDeck CD Player</Product>
+    <Product>TrayDeck</Product>
     <Description>Retro physical mini floating Audio CD player and lossless album library for Windows</Description>
-    <RepositoryUrl>https://github.com/WeiHongJili/SpinDeckCD</RepositoryUrl>
+    <RepositoryUrl>https://github.com/WeiHongJili/TrayDeck</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <ApplicationIcon>Assets\SpinDeckCD.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\TrayDeck.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\SpinDeckCD.ico" />
+    <Resource Include="Assets\TrayDeck.ico" />
   </ItemGroup>
 
 </Project>

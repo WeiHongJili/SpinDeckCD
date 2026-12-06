@@ -2,9 +2,9 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
-using SpinDeckCD.Models;
+using TrayDeck.Models;
 
-namespace SpinDeckCD.Audio;
+namespace TrayDeck.Audio;
 
 /// <summary>
 /// Safe wrapper for Windows optical drives using DeviceIoControl (TOC, CD-TEXT, CDDA raw read, eject/load).

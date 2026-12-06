@@ -3,9 +3,9 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using SpinDeckCD.Models;
+using TrayDeck.Models;
 
-namespace SpinDeckCD.Services;
+namespace TrayDeck.Services;
 
 /// <summary>
 /// Fetches album info, track names, and album cover art from MusicBrainz (exact DiscID) + Cover Art Archive
@@ -29,12 +29,12 @@ public sealed class MetadataService : IDisposable
             Timeout = TimeSpan.FromSeconds(20)
         };
         _http.DefaultRequestHeaders.UserAgent.Clear();
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("SpinDeckCD/1.0.0 (https://github.com/WeiHongJili/SpinDeckCD)");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TrayDeck/1.0.0 (https://github.com/WeiHongJili/TrayDeck)");
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
         _cacheRoot = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SpinDeckCD",
+            "TrayDeck",
             "cache");
         Directory.CreateDirectory(_cacheRoot);
     }

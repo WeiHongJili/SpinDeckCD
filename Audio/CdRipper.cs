@@ -1,8 +1,8 @@
 using System.IO;
 using System.Text;
-using SpinDeckCD.Models;
+using TrayDeck.Models;
 
-namespace SpinDeckCD.Audio;
+namespace TrayDeck.Audio;
 
 /// <summary>
 /// Extracts Audio CD tracks directly to lossless 44.1kHz 16-bit stereo PCM WAV files.

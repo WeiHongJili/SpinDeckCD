@@ -1,8 +1,8 @@
 using System.IO;
 using System.Text;
-using SpinDeckCD.Models;
+using TrayDeck.Models;
 
-namespace SpinDeckCD.Audio;
+namespace TrayDeck.Audio;
 
 /// <summary>
 /// Core playback engine managing physical Audio CD playback (DAE + waveOut) and saved local Library WAV albums.

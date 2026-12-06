@@ -1,8 +1,8 @@
 using System.IO;
 using System.Text.Json;
-using SpinDeckCD.Models;
+using TrayDeck.Models;
 
-namespace SpinDeckCD.Services;
+namespace TrayDeck.Services;
 
 public sealed class AppSettings
 {
@@ -21,7 +21,7 @@ public static class SettingsService
 {
     private static readonly string SettingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SpinDeckCD",
+        "TrayDeck",
         "settings.json");
 
     private static readonly JsonSerializerOptions JsonOptions = new()

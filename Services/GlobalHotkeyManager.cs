@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 
-namespace SpinDeckCD.Services;
+namespace TrayDeck.Services;
 
 public enum HotkeyAction
 {

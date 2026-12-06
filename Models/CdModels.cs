@@ -1,4 +1,4 @@
-namespace SpinDeckCD.Models;
+namespace TrayDeck.Models;
 
 public enum PlaybackState
 {

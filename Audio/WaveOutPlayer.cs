@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace SpinDeckCD.Audio;
+namespace TrayDeck.Audio;
 
 /// <summary>
 /// Rock-solid Windows waveOut PCM player (44.1kHz, 16-bit, stereo) using ring buffers and OS event signaling.

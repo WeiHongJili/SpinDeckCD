@@ -2,9 +2,9 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using SpinDeckCD.Models;
+using TrayDeck.Models;
 
-namespace SpinDeckCD.Services;
+namespace TrayDeck.Services;
 
 /// <summary>
 /// Manages the Windows System Tray (NotifyIcon) with a custom retro CD icon and rich context menu.
@@ -43,7 +43,7 @@ public sealed class TrayManager : IDisposable
 
         _menu = new ContextMenuStrip();
 
-        _statusItem = new ToolStripMenuItem("SpinDeck CD — 無光碟")
+        _statusItem = new ToolStripMenuItem("TrayDeck — 無光碟")
         {
             Enabled = false,
             Font = new Font(_menu.Font, FontStyle.Bold)
@@ -79,12 +79,12 @@ public sealed class TrayManager : IDisposable
         _menu.Items.Add(new ToolStripMenuItem("開啟專輯庫...", null, (_, _) => OpenLibraryRequested?.Invoke()));
         _menu.Items.Add(new ToolStripMenuItem("快捷鍵說明...", null, (_, _) => ShowHotkeyHelpRequested?.Invoke()));
         _menu.Items.Add(new ToolStripSeparator());
-        _menu.Items.Add(new ToolStripMenuItem("結束 SpinDeck CD", null, (_, _) => ExitRequested?.Invoke()));
+        _menu.Items.Add(new ToolStripMenuItem("結束 TrayDeck", null, (_, _) => ExitRequested?.Invoke()));
 
         _notifyIcon = new NotifyIcon
         {
             Icon = _trayIcon,
-            Text = "SpinDeck CD",
+            Text = "TrayDeck",
             Visible = true,
             ContextMenuStrip = _menu
         };
@@ -115,8 +115,8 @@ public sealed class TrayManager : IDisposable
         string tooltip;
         if (disc == null || state == PlaybackState.NoDisc)
         {
-            status = "SpinDeck CD — 無光碟";
-            tooltip = "SpinDeck CD — 請放入音樂光碟";
+            status = "TrayDeck — 無光碟";
+            tooltip = "TrayDeck — 請放入音樂光碟";
         }
         else
         {
@@ -129,7 +129,7 @@ public sealed class TrayManager : IDisposable
             };
             string trackLabel = track != null ? $"{track.TrackNumber:D2}. {track.DisplayTitle}" : disc.AlbumTitle;
             status = $"{prefix}{trackLabel}";
-            tooltip = $"SpinDeck CD\n{status}";
+            tooltip = $"TrayDeck\n{status}";
         }
 
         _statusItem.Text = status.Length > 48 ? status[..45] + "..." : status;
@@ -169,7 +169,7 @@ public sealed class TrayManager : IDisposable
         try
         {
             var res = System.Windows.Application.GetResourceStream(
-                new Uri("pack://application:,,,/SpinDeckCD;component/Assets/SpinDeckCD.ico", UriKind.Absolute));
+                new Uri("pack://application:,,,/TrayDeck;component/Assets/TrayDeck.ico", UriKind.Absolute));
             if (res?.Stream != null)
             {
                 using var stream = res.Stream;

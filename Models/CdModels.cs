@@ -107,6 +107,7 @@ public sealed class LibraryAlbumEntry
     public string? CoverArtPath { get; set; }
     public string? LocalFolderPath { get; set; }
     public bool IsSavedLocally { get; set; }
+    public bool IsImportedLocal { get; set; }
     public DateTimeOffset AddedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset LastPlayedAt { get; set; } = DateTimeOffset.UtcNow;
     public List<LibraryTrackEntry> Tracks { get; set; } = new();

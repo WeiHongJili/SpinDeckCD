@@ -29,7 +29,7 @@ public sealed class MetadataService : IDisposable
             Timeout = TimeSpan.FromSeconds(20)
         };
         _http.DefaultRequestHeaders.UserAgent.Clear();
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TrayDeck/1.0.0 (https://github.com/WeiHongJili/TrayDeck)");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("TrayDeck/1.1.0 (https://github.com/WeiHongJili/TrayDeck)");
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
         _cacheRoot = Path.Combine(

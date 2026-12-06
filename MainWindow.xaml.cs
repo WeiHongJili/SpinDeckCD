@@ -14,6 +14,9 @@ using TrayDeck.Services;
 using WpfBrush = System.Windows.Media.Brush;
 using WpfBrushes = System.Windows.Media.Brushes;
 using WpfColor = System.Windows.Media.Color;
+using WpfDataFormats = System.Windows.DataFormats;
+using WpfDragDropEffects = System.Windows.DragDropEffects;
+using WpfDragEventArgs = System.Windows.DragEventArgs;
 using WpfKeyEventArgs = System.Windows.Input.KeyEventArgs;
 using WpfMessageBox = System.Windows.MessageBox;
 using WpfMouseEventArgs = System.Windows.Input.MouseEventArgs;
@@ -632,7 +635,7 @@ public partial class MainWindow : Window
 
         // Drive badge
         if (disc?.IsLocalAlbum == true)
-            DriveBadgeText.Text = "LIB";
+            DriveBadgeText.Text = string.IsNullOrWhiteSpace(disc.DriveLetter) ? "LIB" : disc.DriveLetter;
         else if (!string.IsNullOrEmpty(_engine.SelectedDrive))
             DriveBadgeText.Text = _engine.SelectedDrive;
         else
@@ -838,8 +841,8 @@ public partial class MainWindow : Window
         else if (_engine.CurrentDisc == null || _engine.CurrentTrack == null)
         {
             text = _engine.AvailableDrives.Count == 0
-                ? "NO OPTICAL DRIVE  •  點此開啟 📚 專輯庫"
-                : "INSERT AUDIO CD  •  或點此開啟 📚 專輯庫";
+                ? "DROP AUDIO OR OPEN 📚  •  拖曳音樂檔或點此開啟專輯庫"
+                : "INSERT CD OR DROP AUDIO  •  放入光碟、拖曳音樂或點此開專輯庫";
         }
         else
         {
@@ -1004,6 +1007,14 @@ public partial class MainWindow : Window
         var libItem = new MenuItem { Header = "📚 開啟專輯庫..." };
         libItem.Click += (_, _) => OpenLibraryWindow();
         menu.Items.Add(libItem);
+
+        var importFolderItem = new MenuItem { Header = "📁 匯入本機專輯資料夾..." };
+        importFolderItem.Click += (_, _) => ImportLocalFolderAndPlay();
+        menu.Items.Add(importFolderItem);
+
+        var importFilesItem = new MenuItem { Header = "🎵 匯入本機音樂檔案..." };
+        importFilesItem.Click += (_, _) => ImportLocalFilesAndPlay();
+        menu.Items.Add(importFilesItem);
 
         if (_engine.CurrentDisc != null && !_engine.CurrentDisc.IsLocalAlbum)
         {
@@ -1273,6 +1284,80 @@ public partial class MainWindow : Window
     }
 
     private void HotkeyHelpButton_Click(object sender, RoutedEventArgs e) => ShowHotkeyHelp();
+
+    private void ImportLocalFolderAndPlay()
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = "選擇包含音樂檔案的專輯資料夾"
+        };
+        if (dlg.ShowDialog(this) == true)
+        {
+            var entry = _library.ImportLocalFolder(dlg.FolderName);
+            if (entry != null)
+            {
+                PlayAlbumFromLibrary(entry, 0);
+                ShowTransientStatus($"已匯入：{entry.AlbumTitle}", 2.5);
+            }
+            else
+            {
+                ShowTransientStatus("資料夾內找不到支援的音樂檔案", 2.8);
+            }
+        }
+    }
+
+    private void ImportLocalFilesAndPlay()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "選擇要播放的音樂檔案",
+            Multiselect = true,
+            Filter = "音樂檔案 (*.mp3;*.flac;*.m4a;*.aac;*.wav;*.wma;*.ogg)|*.mp3;*.flac;*.m4a;*.aac;*.wav;*.wma;*.ogg|所有檔案 (*.*)|*.*"
+        };
+        if (dlg.ShowDialog(this) == true && dlg.FileNames.Length > 0)
+        {
+            var entry = _library.ImportLocalFiles(dlg.FileNames);
+            if (entry != null)
+            {
+                PlayAlbumFromLibrary(entry, 0);
+                ShowTransientStatus($"已匯入：{entry.AlbumTitle}", 2.5);
+            }
+        }
+    }
+
+    private void Window_DragOver(object sender, WpfDragEventArgs e)
+    {
+        if (e.Data.GetDataPresent(WpfDataFormats.FileDrop))
+        {
+            e.Effects = WpfDragDropEffects.Copy;
+            e.Handled = true;
+        }
+        else
+        {
+            e.Effects = WpfDragDropEffects.None;
+        }
+    }
+
+    private void Window_Drop(object sender, WpfDragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(WpfDataFormats.FileDrop))
+            return;
+
+        if (e.Data.GetData(WpfDataFormats.FileDrop) is string[] dropped && dropped.Length > 0)
+        {
+            var added = _library.ImportDroppedPaths(dropped);
+            if (added.Count > 0)
+            {
+                var first = added[0];
+                PlayAlbumFromLibrary(first, 0);
+                ShowTransientStatus($"已匯入並播放：{first.AlbumTitle}", 2.8);
+            }
+            else
+            {
+                ShowTransientStatus("拖曳的項目不含支援的音樂檔案", 2.8);
+            }
+        }
+    }
 
     private void Window_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {

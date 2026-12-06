@@ -513,7 +513,7 @@ public sealed class CdAudioEngine : IDisposable
 
                 if (disc.IsLocalAlbum)
                 {
-                    if (!PlayLocalWavTrack(track, ref offsetSector, sectorBuf, ct))
+                    if (!PlayLocalAudioTrack(track, ref offsetSector, sectorBuf, ct))
                         return;
                 }
                 else
@@ -597,7 +597,7 @@ public sealed class CdAudioEngine : IDisposable
         return true;
     }
 
-    private bool PlayLocalWavTrack(CdTrackInfo track, ref int offsetSector, byte[] sectorBuf, CancellationToken ct)
+    private bool PlayLocalAudioTrack(CdTrackInfo track, ref int offsetSector, byte[] sectorBuf, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(track.LocalAudioPath) || !File.Exists(track.LocalAudioPath))
         {
@@ -607,7 +607,75 @@ public sealed class CdAudioEngine : IDisposable
             return false;
         }
 
-        using var fs = new FileStream(track.LocalAudioPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        // Fast zero-overhead direct PCM path for standard CD-quality 44.1kHz 16-bit stereo WAV files
+        if (string.Equals(Path.GetExtension(track.LocalAudioPath), ".wav", StringComparison.OrdinalIgnoreCase) &&
+            IsStandardCdQualityWav(track.LocalAudioPath))
+        {
+            return PlayStandardWavFile(track, ref offsetSector, sectorBuf, ct);
+        }
+
+        // Universal Windows Media Foundation decoder path (MP3, FLAC, M4A/AAC, WMA, Hi-Res WAV, OGG)
+        using var reader = new MediaFoundationAudioReader(track.LocalAudioPath);
+
+        if (offsetSector > 0)
+        {
+            reader.Seek(TimeSpan.FromSeconds(offsetSector / 75.0));
+        }
+
+        long bytePos = (long)offsetSector * CdDriveNative.RAW_SECTOR_SIZE;
+
+        while (!ct.IsCancellationRequested)
+        {
+            while (_state == PlaybackState.Paused && !ct.IsCancellationRequested)
+            {
+                Thread.Sleep(40);
+            }
+            if (ct.IsCancellationRequested)
+                return false;
+
+            int read = reader.ReadPcm(sectorBuf, sectorBuf.Length);
+            if (read <= 0)
+                break;
+
+            _currentTrackSector = (int)(bytePos / CdDriveNative.RAW_SECTOR_SIZE);
+            if (!_waveOut.WritePcm(sectorBuf, read, ct))
+                return false;
+
+            bytePos += read;
+        }
+
+        offsetSector = (int)(bytePos / CdDriveNative.RAW_SECTOR_SIZE);
+        return true;
+    }
+
+    private static bool IsStandardCdQualityWav(string path)
+    {
+        try
+        {
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (fs.Length < 44) return false;
+            byte[] hdr = new byte[36];
+            if (fs.Read(hdr, 0, 36) < 36) return false;
+            if (Encoding.ASCII.GetString(hdr, 0, 4) != "RIFF" ||
+                Encoding.ASCII.GetString(hdr, 8, 4) != "WAVE" ||
+                Encoding.ASCII.GetString(hdr, 12, 4) != "fmt ")
+                return false;
+
+            ushort format = BitConverter.ToUInt16(hdr, 20);
+            ushort channels = BitConverter.ToUInt16(hdr, 22);
+            uint sampleRate = BitConverter.ToUInt32(hdr, 24);
+            ushort bits = BitConverter.ToUInt16(hdr, 34);
+            return format == 1 && channels == 2 && sampleRate == 44100 && bits == 16;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private bool PlayStandardWavFile(CdTrackInfo track, ref int offsetSector, byte[] sectorBuf, CancellationToken ct)
+    {
+        using var fs = new FileStream(track.LocalAudioPath!, FileMode.Open, FileAccess.Read, FileShare.Read);
         (long dataStart, long dataLength) = FindWavDataChunk(fs);
         if (dataLength <= 0)
             return true;
@@ -628,7 +696,6 @@ public sealed class CdAudioEngine : IDisposable
                 return false;
 
             int toRead = (int)Math.Min(sectorBuf.Length, dataLength - bytePos);
-            // Align to 4-byte stereo 16-bit frame boundary
             toRead &= ~3;
             if (toRead <= 0)
                 break;

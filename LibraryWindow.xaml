@@ -13,7 +13,10 @@
         FontFamily="{StaticResource UiFont}"
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
-        UseLayoutRounding="True">
+        UseLayoutRounding="True"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -65,6 +68,14 @@
                                 Click="RipCurrentCdBtn_Click"
                                 ToolTip="將目前光碟機內的 CD 以無損 WAV 格式存入電腦，之後免放光碟也能播">
                             <TextBlock Text="💾 存入目前 CD" Foreground="#F0BD5C" FontSize="12"/>
+                        </Button>
+                        <Button x:Name="ImportMusicBtn"
+                                Style="{StaticResource PhysicalButtonStyle}"
+                                Padding="10,4"
+                                Margin="0,0,8,0"
+                                Click="ImportMusicBtn_Click"
+                                ToolTip="匯入電腦裡的 MP3 / FLAC / M4A / WAV / WMA 音樂或專輯資料夾（也支援直接拖曳進來）">
+                            <TextBlock Text="➕ 匯入音樂" Foreground="#F3F0EB" FontSize="11.5"/>
                         </Button>
                         <Button Style="{StaticResource MicroButtonStyle}"
                                 Padding="8,4"

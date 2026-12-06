@@ -11,6 +11,9 @@ using TrayDeck.Services;
 using WpfBrush = System.Windows.Media.Brush;
 using WpfBrushes = System.Windows.Media.Brushes;
 using WpfColor = System.Windows.Media.Color;
+using WpfDataFormats = System.Windows.DataFormats;
+using WpfDragDropEffects = System.Windows.DragDropEffects;
+using WpfDragEventArgs = System.Windows.DragEventArgs;
 using WpfMessageBox = System.Windows.MessageBox;
 
 namespace TrayDeck;
@@ -148,6 +151,13 @@ public partial class LibraryWindow : Window
                 badgeBg = new SolidColorBrush(WpfColor.FromArgb(225, 230, 161, 60));
                 badgeFg = new SolidColorBrush(WpfColor.FromRgb(22, 16, 6));
             }
+            else if (entry.IsImportedLocal)
+            {
+                string fmt = string.IsNullOrWhiteSpace(entry.MetadataSource) ? "音樂" : entry.MetadataSource;
+                badgeText = $"本機 {fmt}";
+                badgeBg = new SolidColorBrush(WpfColor.FromArgb(215, 45, 125, 140));
+                badgeFg = WpfBrushes.White;
+            }
             else if (entry.IsSavedLocally)
             {
                 badgeText = "已存本機";
@@ -188,7 +198,7 @@ public partial class LibraryWindow : Window
             if (allAlbums.Count == 0)
             {
                 EmptyStateTitle.Text = "專輯庫目前還是空的";
-                EmptyStateDesc.Text = "放入實體音樂 CD 後會自動收錄封面與曲目紀錄；\n按下「存入本機」就能將無損音檔存進電腦，免放光碟隨時播放！";
+                EmptyStateDesc.Text = "放入實體音樂 CD 會自動收錄封面與曲目；\n也可以點右上角「➕ 匯入音樂」或直接將 MP3 / FLAC / M4A / WAV 資料夾拖曳進來播放！";
             }
             else
             {
@@ -237,7 +247,9 @@ public partial class LibraryWindow : Window
             artist += $" ({entry.ReleaseYear})";
         DetailArtist.Text = artist;
 
-        string statusLabel = entry.IsSavedLocally ? "無損 WAV 已存本機" : "僅實體 CD 紀錄";
+        string statusLabel = entry.IsImportedLocal
+            ? $"本機匯入 ({(string.IsNullOrWhiteSpace(entry.MetadataSource) ? "AUDIO" : entry.MetadataSource)})"
+            : (entry.IsSavedLocally ? "無損 WAV 已存本機" : "僅實體 CD 紀錄");
         DetailMeta.Text = $"{entry.Tracks.Count} 首 • {entry.TotalDurationText} • {statusLabel}";
 
         DetailTrackList.ItemsSource = entry.Tracks;
@@ -254,7 +266,7 @@ public partial class LibraryWindow : Window
             DetailOpenFolderBtn.Visibility = !string.IsNullOrWhiteSpace(entry.LocalFolderPath) && Directory.Exists(entry.LocalFolderPath)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
-            DetailDeleteBtn.Content = "🗑 刪除本機檔";
+            DetailDeleteBtn.Content = entry.IsImportedLocal ? "✕ 移出清單" : "🗑 刪除本機檔";
         }
         else if (isPhysicalInDrive)
         {
@@ -441,13 +453,129 @@ public partial class LibraryWindow : Window
         }
     }
 
+    private void ImportMusicBtn_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu();
+
+        var folderItem = new MenuItem { Header = "📁 匯入專輯資料夾（支援 MP3 / FLAC / M4A / WAV / WMA）..." };
+        folderItem.Click += (_, _) => ImportFolderDialog();
+        menu.Items.Add(folderItem);
+
+        var filesItem = new MenuItem { Header = "🎵 匯入音樂檔案（可多選）..." };
+        filesItem.Click += (_, _) => ImportFilesDialog();
+        menu.Items.Add(filesItem);
+
+        menu.PlacementTarget = ImportMusicBtn;
+        menu.IsOpen = true;
+    }
+
+    private void ImportFolderDialog()
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = "選擇包含音樂檔案的專輯資料夾"
+        };
+
+        if (dlg.ShowDialog(this) == true)
+        {
+            var entry = _library.ImportLocalFolder(dlg.FolderName);
+            if (entry != null)
+            {
+                _selectedDiscId = entry.DiscId;
+                RefreshView();
+            }
+            else
+            {
+                WpfMessageBox.Show(
+                    this,
+                    "這個資料夾中找不到支援的音樂檔案（支援 MP3、FLAC、M4A、AAC、WAV、WMA）。",
+                    "匯入音樂",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+    }
+
+    private void ImportFilesDialog()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "選擇要匯入的音樂檔案",
+            Multiselect = true,
+            Filter = "音樂檔案 (*.mp3;*.flac;*.m4a;*.aac;*.wav;*.wma;*.ogg)|*.mp3;*.flac;*.m4a;*.aac;*.wav;*.wma;*.ogg|所有檔案 (*.*)|*.*"
+        };
+
+        if (dlg.ShowDialog(this) == true && dlg.FileNames.Length > 0)
+        {
+            var entry = _library.ImportLocalFiles(dlg.FileNames);
+            if (entry != null)
+            {
+                _selectedDiscId = entry.DiscId;
+                RefreshView();
+            }
+        }
+    }
+
+    private void Window_DragOver(object sender, WpfDragEventArgs e)
+    {
+        if (e.Data.GetDataPresent(WpfDataFormats.FileDrop))
+        {
+            e.Effects = WpfDragDropEffects.Copy;
+            e.Handled = true;
+        }
+        else
+        {
+            e.Effects = WpfDragDropEffects.None;
+        }
+    }
+
+    private void Window_Drop(object sender, WpfDragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(WpfDataFormats.FileDrop))
+            return;
+
+        if (e.Data.GetData(WpfDataFormats.FileDrop) is string[] dropped && dropped.Length > 0)
+        {
+            var added = _library.ImportDroppedPaths(dropped);
+            if (added.Count > 0)
+            {
+                _selectedDiscId = added[^1].DiscId;
+                RefreshView();
+            }
+            else
+            {
+                WpfMessageBox.Show(
+                    this,
+                    "拖曳的項目中找不到支援的音樂檔案（支援 MP3、FLAC、M4A、AAC、WAV、WMA）。",
+                    "匯入音樂",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+    }
+
     private void DetailDeleteBtn_Click(object sender, RoutedEventArgs e)
     {
         var entry = _library.FindByDiscId(_selectedDiscId);
         if (entry == null)
             return;
 
-        if (entry.IsSavedLocally)
+        if (entry.IsImportedLocal)
+        {
+            var res = WpfMessageBox.Show(
+                this,
+                $"確定要將「{entry.AlbumTitle}」從專輯庫移出嗎？\n（只會移除清單紀錄，不會刪除你電腦裡的原始音樂檔案）",
+                "移出專輯庫",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (res == MessageBoxResult.Yes)
+            {
+                _library.DeleteLocalAudio(entry.DiscId);
+                _selectedDiscId = null;
+            }
+        }
+        else if (entry.IsSavedLocally)
         {
             var res = WpfMessageBox.Show(
                 this,

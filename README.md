@@ -29,6 +29,10 @@
 - **自動連網抓取專輯資訊與封面（Automatic Metadata & Cover Art）**
   - 依光碟 TOC 計算標準 **MusicBrainz DiscID** 查詢專輯名稱、演出者、年份與曲目，並支援離線 **CD-TEXT** 讀取。
   - 兩階段即時更新（曲目文字立即顯示不卡頓），自動從 **Cover Art Archive** 與 **Apple iTunes** 抓取高畫質封面並本機快取；也支援手動「🖼️ 換封面」。
+- **本機音樂匯入 & 拖曳播放（Local Music Playback — v1.1.0 New!）**
+  - 沒有光碟機也能用！內建 Windows Media Foundation 解碼，直接支援 **MP3、FLAC、M4A / AAC、WAV、WMA** 等常見音檔格式（零外部套件依賴）。
+  - 支援點擊專輯庫「**➕ 匯入音樂**」（匯入整包專輯資料夾或多選單曲），或直接**將音樂資料夾／檔案拖曳到播放器與專輯庫視窗**即匯入並旋轉播放！
+  - 自動讀取 MP3 (ID3v2) / FLAC / M4A 內嵌曲名、歌手、專輯、年份與內嵌封面圖（或資料夾內的 `cover.jpg`）；不複製原檔，移除清單時也絕不刪除原始檔案。
 - **專輯庫 & 無損存入本機（Album Library & Lossless WAV Ripping）**
   - 自動收錄放入過的每一張 CD，提供封面牆瀏覽、分類篩選與關鍵字搜尋。
   - 一鍵將實體 CD 以 **無損 CD 音質（44.1kHz / 16-bit WAV）** 連同封面存至 Windows `音樂\TrayDeck\`，之後免放實體光碟也能直接從專輯庫播放。
